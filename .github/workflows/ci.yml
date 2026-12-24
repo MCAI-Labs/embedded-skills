@@ -26,7 +26,7 @@ jobs:
             python: '3.9'
           - os: ubuntu-24.04
             python: '3.15'
-          - os: macos-latest
+          - os: macos-26-intel
             python: '3.14'
           - os: windows-latest
             python: '3.14'
@@ -41,9 +41,12 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Validate profiles, skill links and Python helper syntax
         run: python -B tools/skills.py check
-      - name: Test resource selection, integrity, conflicts and documentation
+      - name: Test installed tools, input errors, integrity, conflicts and documentation
         run: python -B -m unittest discover -s tests -v
-      - name: Verify portable distribution from a Git archive
+      - name: Check actual GCC, GNU nm and Cargo metadata output
+        if: runner.os == 'Linux'
+        run: python -B tests/check_toolchain.py
+      - name: Verify all profiles from a Git archive and exercise portable examples
         shell: bash
         run: |
           set -euo pipefail
@@ -52,9 +55,13 @@ jobs:
           git archive --format=zip HEAD > "$work/source.zip"
           cd "$work"
           python -B -m zipfile -e source.zip source
-          mkdir project
-          python -B source/tools/skills.py install jieli-br33 --project project --apply
-          python -B source/tools/skills.py verify jieli-br33 --project project
+          for profile in common c rust jieli-br33; do
+            mkdir "$profile"
+            python -B source/tools/skills.py install "$profile" --project "$profile" --apply
+            python -B source/tools/skills.py verify "$profile" --project "$profile"
+          done
           mv source offline
-          cd project/.agents/skills/embedded-verification
-          python -B scripts/region_budget.py assets/examples/region-budget.json
+          (cd common/.agents/skills/embedded-verification && python -I -B scripts/region_budget.py assets/examples/region-budget.json)
+          (cd c/.agents/skills/embedded-c-build && python -I -B scripts/symbol_diff.py assets/examples/symbol-diff.txt --before assets/examples/before.txt)
+          (cd rust/.agents/skills/embedded-rust-runtime && python -I -B scripts/feature_paths.py assets/examples/feature-paths.json)
+          (cd jieli-br33/.agents/skills/jieli-build && python -I -B scripts/app_layout.py assets/examples/app-layout.json --app assets/examples/mock-app.bin)

@@ -1,0 +1,49 @@
+{
+  "roots": [
+    "spo2"
+  ],
+  "disabled": [
+    "heart"
+  ],
+  "modules": {
+    "heart": {
+      "requires": [
+        "optical"
+      ],
+      "after": [
+        "optical"
+      ]
+    },
+    "spo2": {
+      "requires": [
+        "optical"
+      ],
+      "needs": [
+        "ppg"
+      ],
+      "after": [
+        "optical"
+      ]
+    },
+    "optical": {
+      "requires": [
+        "bus"
+      ],
+      "provides": [
+        "ppg"
+      ],
+      "after": [
+        "bus"
+      ],
+      "excludes": [
+        "other"
+      ]
+    },
+    "other": {
+      "provides": [
+        "ppg"
+      ]
+    },
+    "bus": {}
+  }
+}

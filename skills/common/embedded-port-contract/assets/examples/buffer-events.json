@@ -1,0 +1,34 @@
+{
+  "events": [
+    {
+      "event": "submit",
+      "token": "frame-1",
+      "buffer": "A"
+    },
+    {
+      "event": "timeout",
+      "token": "frame-1"
+    },
+    {
+      "event": "cancel",
+      "token": "frame-1"
+    },
+    {
+      "event": "drained",
+      "token": "frame-1"
+    },
+    {
+      "event": "complete",
+      "token": "frame-1"
+    },
+    {
+      "event": "submit",
+      "token": "frame-2",
+      "buffer": "A"
+    },
+    {
+      "event": "complete",
+      "token": "frame-1"
+    }
+  ]
+}

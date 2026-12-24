@@ -1,0 +1,36 @@
+{
+  "modules": {
+    "watch": "app",
+    "screen": "port",
+    "lcd": "sdk"
+  },
+  "edges": [
+    [
+      "watch",
+      "screen"
+    ],
+    [
+      "screen",
+      "lcd"
+    ],
+    [
+      "lcd",
+      "screen"
+    ]
+  ],
+  "allow": {
+    "app": [
+      "port"
+    ],
+    "port": [],
+    "sdk": [
+      "port"
+    ]
+  },
+  "isolate": [
+    [
+      "app",
+      "sdk"
+    ]
+  ]
+}

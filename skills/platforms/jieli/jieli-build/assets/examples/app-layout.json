@@ -1,0 +1,30 @@
+{
+  "variant": "synthetic-watch",
+  "parts": [
+    {
+      "name": "startup_entry.bin",
+      "size": 8,
+      "sha256": "55134881b4fae2574197cf2f0afd7fcc0b218317bb3962d85dc96921a98156a6"
+    },
+    {
+      "name": "pmc_code.bin",
+      "size": 16,
+      "sha256": "be45cb2605bf36bebde684841a28f0fd43c69850a3dce5fedba69928ee3a8991"
+    },
+    {
+      "name": "text.bin",
+      "size": 9,
+      "sha256": "6ffbbe12c3d609cbd5297aa4418f8371ce1ee554ce8b6919fee54d90398d44db"
+    },
+    {
+      "name": "data.bin",
+      "size": 3,
+      "sha256": "ae974d4a74c2371d8cfe842b7aa4f6698de8570526eeb3db1941b0b72311d470"
+    },
+    {
+      "name": "data_code.bin",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

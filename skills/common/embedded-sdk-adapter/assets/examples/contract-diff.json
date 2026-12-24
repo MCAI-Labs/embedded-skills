@@ -1,0 +1,30 @@
+{
+  "before": {
+    "version": "A",
+    "operations": {
+      "send": {
+        "abi": "int(ptr,u16)",
+        "unit": "bytes",
+        "completion": "bus idle",
+        "context": "task",
+        "lifetime": "until return",
+        "errors": "busy=retry"
+      },
+      "stop": {}
+    }
+  },
+  "after": {
+    "version": "B",
+    "operations": {
+      "send": {
+        "abi": "int(ptr,u16)",
+        "unit": "words16",
+        "completion": "queued",
+        "context": null,
+        "lifetime": "until callback",
+        "errors": "busy=retry"
+      },
+      "abort": {}
+    }
+  }
+}

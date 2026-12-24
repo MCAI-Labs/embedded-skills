@@ -1,0 +1,44 @@
+{
+  "part": "Demo-A",
+  "package": "Q32",
+  "revision": "B",
+  "function": "TX0",
+  "pads": [
+    "PA1",
+    "PA2",
+    "PA3"
+  ],
+  "records": [
+    {
+      "part": "Demo-A",
+      "package": "Q32",
+      "revision": "B",
+      "function": "TX0",
+      "pad": "PA1",
+      "pin": null,
+      "state": "excluded",
+      "source": "Table 2"
+    },
+    {
+      "part": "Demo-A",
+      "package": "Q48",
+      "revision": "B",
+      "function": "TX0",
+      "pad": "PA1",
+      "pin": "31",
+      "state": "supported",
+      "source": "Table 3"
+    },
+    {
+      "part": "Demo-A",
+      "package": "Q32",
+      "revision": "B",
+      "function": "TX0",
+      "pad": "PA2",
+      "pin": "12",
+      "state": "conditional",
+      "source": "Table 4 n.2",
+      "condition": "关闭测试输出"
+    }
+  ]
+}

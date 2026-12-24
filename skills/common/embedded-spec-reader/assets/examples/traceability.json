@@ -1,0 +1,35 @@
+{
+  "requirements": [
+    {
+      "id": "wake",
+      "revision": "2",
+      "criterion": "触发到首帧排空 ≤ 100 ms"
+    },
+    {
+      "id": "sleep",
+      "revision": "1",
+      "criterion": "待机稳定后 60 s 平均电流 ≤ 80 µA"
+    }
+  ],
+  "cases": [
+    {
+      "id": "T1",
+      "requirement": "wake",
+      "revision": "1",
+      "result": "pass",
+      "evidence": "run-07#1"
+    },
+    {
+      "id": "T2",
+      "requirement": "sleep",
+      "revision": "1",
+      "result": "pending"
+    },
+    {
+      "id": "T3",
+      "requirement": "legacy",
+      "revision": "1",
+      "result": "pending"
+    }
+  ]
+}

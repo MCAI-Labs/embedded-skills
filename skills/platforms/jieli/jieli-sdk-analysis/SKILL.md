@@ -19,3 +19,5 @@ description: 只读梳理杰理 JieLi JL681N、JL6813、BR33 Watch SDK 的实际
 在 JL681N 1.0.0 的一种目录布局中，可从 `apps/watch/board/br33/sdk_config.h` 对照 `TCFG_HRSENSOR_CONFIG_ENABLE` 和 `TCFG_SPORT_HEALTH_HEART_RATE`。前者与传感器配置相关，后者与业务能力相关。二者可能取不同值。搜索实际调用与生效条件，再查同目录 `app.ld` 的 `KEEP` 注册段和该目标的 MAP。
 
 版本变化时重新定位这些文件。只提供公开符号、必要的相对路径和结论，保留私有源码与设备资料在原环境。最后列出每项能力可确认到哪一层、缺少何种证据，以及下一步最小核对动作。
+
+板级头文件与业务功能开关看似矛盾时，参照[从预处理快照核对 Watch 的有效宏](references/watch-macros.md)，按需选用其中的样例和只读脚本。

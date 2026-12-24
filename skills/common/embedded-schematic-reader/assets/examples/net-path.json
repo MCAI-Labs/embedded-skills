@@ -1,0 +1,47 @@
+{
+  "start": "PA2",
+  "nets": [
+    "PA2",
+    "TX",
+    "TP1",
+    "TP2",
+    "J3"
+  ],
+  "targets": [
+    "TP1",
+    "TP2",
+    "J3"
+  ],
+  "bridges": [
+    {
+      "ref": "R1",
+      "a": "PA2",
+      "b": "TX",
+      "state": "fitted"
+    },
+    {
+      "ref": "R2",
+      "a": "TX",
+      "b": "TP1",
+      "state": "fitted"
+    },
+    {
+      "ref": "SJ1",
+      "a": "PA2",
+      "b": "TP1",
+      "state": "unknown"
+    },
+    {
+      "ref": "SJ2",
+      "a": "TX",
+      "b": "TP2",
+      "state": "unknown"
+    },
+    {
+      "ref": "R3",
+      "a": "TX",
+      "b": "J3",
+      "state": "dnp"
+    }
+  ]
+}

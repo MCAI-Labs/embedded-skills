@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "packages": [
+    {
+      "id": "watch",
+      "targets": [
+        {
+          "kind": [
+            "bin"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "screen",
+      "targets": [
+        {
+          "kind": [
+            "lib"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tool",
+      "targets": [
+        {
+          "kind": [
+            "lib"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "macros",
+      "targets": [
+        {
+          "kind": [
+            "proc-macro"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "codec",
+      "targets": [
+        {
+          "kind": [
+            "lib"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "test",
+      "targets": [
+        {
+          "kind": [
+            "lib"
+          ]
+        }
+      ]
+    }
+  ],
+  "resolve": {
+    "root": "watch",
+    "nodes": [
+      {
+        "id": "watch",
+        "features": [],
+        "deps": [
+          {
+            "pkg": "screen",
+            "dep_kinds": [
+              {
+                "kind": null,
+                "target": null
+              }
+            ]
+          },
+          {
+            "pkg": "tool",
+            "dep_kinds": [
+              {
+                "kind": "build",
+                "target": null
+              }
+            ]
+          },
+          {
+            "pkg": "macros",
+            "dep_kinds": [
+              {
+                "kind": null,
+                "target": null
+              }
+            ]
+          },
+          {
+            "pkg": "test",
+            "dep_kinds": [
+              {
+                "kind": "dev",
+                "target": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "screen",
+        "features": [
+          "alloc"
+        ],
+        "deps": [
+          {
+            "pkg": "codec",
+            "dep_kinds": [
+              {
+                "kind": null,
+                "target": "cfg(target_os = \"none\")"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tool",
+        "features": [
+          "std"
+        ],
+        "deps": [
+          {
+            "pkg": "codec",
+            "dep_kinds": [
+              {
+                "kind": null,
+                "target": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "macros",
+        "features": [
+          "std"
+        ],
+        "deps": []
+      },
+      {
+        "id": "codec",
+        "features": [
+          "std"
+        ],
+        "deps": []
+      },
+      {
+        "id": "test",
+        "features": [
+          "std"
+        ],
+        "deps": []
+      }
+    ]
+  }
+}

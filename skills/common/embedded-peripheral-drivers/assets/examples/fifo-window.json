@@ -1,0 +1,9 @@
+{
+  "depth": 32,
+  "watermark": 24,
+  "guard": 2,
+  "rate_hz": 400,
+  "first_us": 15001,
+  "batch": 8,
+  "period_us": 10000
+}

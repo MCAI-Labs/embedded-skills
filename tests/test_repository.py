@@ -18,8 +18,9 @@ class RepositoryTest(unittest.TestCase):
 
     def test_readme_profiles(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        rows = re.findall(r"^\| `([a-z0-9-]+)` \| (\d+) \|", readme, re.MULTILINE)
-        expected = [(name, str(len(entries))) for name, entries in catalog(ROOT).items()]
+        rows = re.findall(r"^\| `([a-z0-9-]+)` \| (\d+) \| (\d+) \|", readme, re.MULTILINE)
+        expected = [(name, str(len(entries)), str(1 + sum(map(len, entries.values()))))
+                    for name, entries in catalog(ROOT).items()]
         self.assertCountEqual(rows, expected, "README profile counts must match the catalog")
 
     def test_readme_skills_and_links(self):

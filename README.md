@@ -20,12 +20,12 @@ python3 tools/skills.py list
 
 Windows 可将 `python3` 换成 `py -3 -X utf8`。检查通过后，按目标项目选择一个组合。
 
-| 组合 | 技能数 | 适用项目 |
-| --- | ---: | --- |
-| `common` | 10 | 原理图、需求、硬件核对、模块设计和验收 |
-| `c` | 12 | 通用能力与 C 运行时、构建分析 |
-| `rust` | 11 | 通用能力与 Rust no_std、Cargo、FFI |
-| `jieli-br33` | 14 | C 组合加杰理 JL681N / BR33 Watch 工程分析和离线构建审查，适用于 JL6813 项目 |
+| 组合 | 技能数 | 空目录安装文件数（含锁文件） | 适用项目 |
+| --- | ---: | ---: | --- |
+| `common` | 10 | 41 | 原理图、需求、硬件核对、模块设计和验收 |
+| `c` | 12 | 50 | 通用能力与 C 运行时、构建分析 |
+| `rust` | 11 | 45 | 通用能力与 Rust no_std、Cargo、FFI |
+| `jieli-br33` | 14 | 59 | C 组合加杰理 JL681N / BR33 Watch 工程分析和离线构建审查，适用于 JL6813 项目 |
 
 ### 在空目录试用
 
@@ -37,7 +37,7 @@ python3 tools/skills.py list jieli-br33
 python3 tools/skills.py install jieli-br33 --project ../watch-demo
 ```
 
-**默认只预览。** 当前 `jieli-br33` 组合在空目录会新增 18 个文件，包含 14 个技能入口、3 个配套文件和 1 个锁文件。确认清单后加上 `--apply` 写入。用 `verify` 只读核验，再预览一次应显示新增 0 个文件。
+**默认只预览。** 清单包含技能入口、配套资源和项目根目录的锁文件。确认清单后加上 `--apply` 写入。用 `verify` 只读核验，再预览一次应显示新增 0 个文件。
 
 ```sh
 python3 tools/skills.py install jieli-br33 --project ../watch-demo --apply
@@ -76,6 +76,19 @@ python3 -B ../watch-demo/.agents/skills/embedded-verification/scripts/region_bud
 
 合成样例中，未占用空间合计 3072 B，最大连续空隙只有 2048 B，因此放不下单个 2176 B 的连续缓冲区。脚本只计算输入表中的区间，不能据此判断任何实际芯片的 SRAM 容量或可用性。
 
+### 一分钟核对模块裁剪
+
+以下命令直接使用本仓库的合成样例，无需先安装。入口介绍应用场景，参考文档给出字段约定、证据要求和边界条件。
+
+```sh
+python3 tools/skills.py show embedded-module-manager references/module-closure.md
+python3 -B skills/common/embedded-module-manager/scripts/module_closure.py skills/common/embedded-module-manager/assets/examples/module-closure.json
+```
+
+查看 `paths`，血氧 `spo2` 仍通过 `optical` 依赖 `bus`。初始化顺序为 `bus → optical → spo2`，心率 `heart` 不在集合中。复制样例到工作目录，在 `disabled` 中追加 `optical`，用副本路径替换最后一个参数。此时 `issues` 指出冲突路径，`init_order` 变为 null。
+
+**退出码 0 只表示工具生成了报告。** 例如模块有冲突或应用某段摘要不符，脚本仍会输出详细结果。将工具接入项目 CI 时，明确检查对应字段。修改输入请使用副本，避免破坏已安装目录的完整性。
+
 ## 在 Codex 中使用
 
 在有实际源码并已导入相应组合的项目中打开 Codex。可以描述任务，也可以用 `$技能名` 指定技能。空目录仅用于验证安装。详见 [Codex 技能说明](https://developers.openai.com/codex/skills/)。
@@ -109,23 +122,25 @@ python3 -B ../watch-demo/.agents/skills/embedded-verification/scripts/region_bud
 
 ## 技能索引
 
-| 任务 | 技能 | 主要交付 |
+每个入口附有按需阅读的指南、可修改的合成输入和独立的 Python 脚本。表中列出可直接复核的内容。
+
+| 任务 | 技能 | 配套工具的核对范围 |
 | --- | --- | --- |
-| 追踪原理图 | [embedded-schematic-reader](skills/common/embedded-schematic-reader/SKILL.md) | 管脚到端点的连接和装配条件 |
-| 解析规格 | [embedded-spec-reader](skills/common/embedded-spec-reader/SKILL.md) | 需求与验收用例映射 |
-| 读取芯片手册 | [embedded-datasheet-extractor](skills/common/embedded-datasheet-extractor/SKILL.md) | 封装、外设及限制条件 |
-| 检查电路 | [embedded-circuit-check](skills/common/embedded-circuit-check/SKILL.md) | 分模式引脚所有权与冲突 |
-| 设计架构 | [embedded-architecture](skills/common/embedded-architecture/SKILL.md) | 依赖方向与调用链 |
-| 功能裁剪 | [embedded-module-manager](skills/common/embedded-module-manager/SKILL.md) | 传递依赖、互斥项、裁剪证据 |
-| 定义接口 | [embedded-port-contract](skills/common/embedded-port-contract/SKILL.md) | 完成条件、错误与缓冲区所有权 |
-| 更换 SDK | [embedded-sdk-adapter](skills/common/embedded-sdk-adapter/SKILL.md) | 版本差异、适配点与切回条件 |
-| 开发外设 | [embedded-peripheral-drivers](skills/common/embedded-peripheral-drivers/SKILL.md) | I²C、SPI、FIFO 事务和故障用例 |
-| 验收与预算 | [embedded-verification](skills/common/embedded-verification/SKILL.md) | 证据表、Flash 和 RAM 预算 |
-| C 运行时 | [embedded-c-runtime](skills/c/embedded-c-runtime/SKILL.md) | 生命周期、内存安全、回调竞态 |
-| C 构建 | [embedded-c-build](skills/c/embedded-c-build/SKILL.md) | 宏、目标、静态库、链接与后处理 |
-| Rust 运行时 | [embedded-rust-runtime](skills/rust/embedded-rust-runtime/SKILL.md) | Feature 来源、分配、FFI 和目标链接 |
-| 杰理工程 | [jieli-sdk-analysis](skills/platforms/jieli/jieli-sdk-analysis/SKILL.md) | BR33 配置、注册和适配点 |
-| 杰理构建 | [jieli-build](skills/platforms/jieli/jieli-build/SKILL.md) | 隐式下载检查、ELF、应用与资源包 |
+| 追踪原理图 | [embedded-schematic-reader](skills/common/embedded-schematic-reader/SKILL.md) | 零欧与跳线的已装、未装和待确认路径 |
+| 解析规格 | [embedded-spec-reader](skills/common/embedded-spec-reader/SKILL.md) | 需求修订、失效证据、遗漏与失败用例 |
+| 读取芯片手册 | [embedded-datasheet-extractor](skills/common/embedded-datasheet-extractor/SKILL.md) | 料号、封装、复用脚和勘误冲突 |
+| 检查电路 | [embedded-circuit-check](skills/common/embedded-circuit-check/SKILL.md) | 分模式输出争用、上拉和电压上限 |
+| 设计架构 | [embedded-architecture](skills/common/embedded-architecture/SKILL.md) | 直接越层、间接依赖路径和环路 |
+| 功能裁剪 | [embedded-module-manager](skills/common/embedded-module-manager/SKILL.md) | 必需模块、互斥、提供者与初始化顺序 |
+| 定义接口 | [embedded-port-contract](skills/common/embedded-port-contract/SKILL.md) | 超时、取消、DMA 排空和晚到回调 |
+| 更换 SDK | [embedded-sdk-adapter](skills/common/embedded-sdk-adapter/SKILL.md) | ABI、单位、完成语义与生命周期差异 |
+| 开发外设 | [embedded-peripheral-drivers](skills/common/embedded-peripheral-drivers/SKILL.md) | FIFO 首读期限与持续吞吐余量 |
+| 验收与预算 | [embedded-verification](skills/common/embedded-verification/SKILL.md) | 区段重叠、未占用字节和最大连续空隙 |
+| C 运行时 | [embedded-c-runtime](skills/c/embedded-c-runtime/SKILL.md) | 长度溢出、越界和首地址对齐 |
+| C 构建 | [embedded-c-build](skills/c/embedded-c-build/SKILL.md) | 两份 GNU nm 文本的符号与大小差异 |
+| Rust 运行时 | [embedded-rust-runtime](skills/rust/embedded-rust-runtime/SKILL.md) | Cargo metadata 中普通、构建、开发依赖与过程宏的 Feature 路径 |
+| 杰理工程 | [jieli-sdk-analysis](skills/platforms/jieli/jieli-sdk-analysis/SKILL.md) | 预处理宏表中的零值、别名、缺项与未知表达式 |
+| 杰理构建 | [jieli-build](skills/platforms/jieli/jieli-build/SKILL.md) | 已有 app.bin 的分段偏移、长度与 SHA-256 |
 
 ## 项目边界
 
@@ -140,7 +155,9 @@ python3 -B tools/skills.py check
 python3 -B -m unittest discover -s tests -v
 ```
 
-[GitHub Actions 工作流](.github/workflows/ci.yml) 在推送到 `main`、提交或更新拉取请求时运行，也可[手动触发](https://github.com/MCAI-Labs/embedded-skills/actions/workflows/ci.yml)。Linux、macOS 和 Windows 校验技能组合、资源链接、Python 脚本语法、按需读取、分发内容、冲突保护、README 与许可证。CI 还会从 Git 归档安装技能，在独立目录显式试跑上述预算示例。CI 不运行厂商构建或实机测试。
+[GitHub Actions 工作流](.github/workflows/ci.yml) 在推送到 `main`、提交或更新拉取请求时运行，也可[手动触发](https://github.com/MCAI-Labs/embedded-skills/actions/workflows/ci.yml)。Linux、macOS 和 Windows 校验技能组合、链接、分发摘要、冲突保护、README 与许可证。测试使用临时安装目录，按明确列出的命令检查正常样例、边界条件和无效输入，再次核验原件。CI 另从 Git 归档导入全部组合，移走源码目录后逐组合运行指定样例。
+
+Linux 还运行 `python3 -B tests/check_toolchain.py`，需要本机 GCC、GNU nm 和支持 2021 Edition 的 Cargo。脚本用临时 C 源文件与两个本地 Cargo 包生成工具输出，再验证已安装的解析器。可用 `--cc` 和 `--nm` 指定匹配的工具。此项不依赖厂商 SDK，不运行下载工具或访问硬件。
 
 ## 许可证
 

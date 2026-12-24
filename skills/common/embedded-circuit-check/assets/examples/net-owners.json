@@ -1,0 +1,37 @@
+{
+  "snapshots": [
+    {
+      "mode": "active",
+      "net": "SDA",
+      "owners": {
+        "host": "od",
+        "ic": "od"
+      },
+      "pull": "present",
+      "high_mv": 1800,
+      "limit_mv": 1900
+    },
+    {
+      "mode": "handoff",
+      "net": "SDA",
+      "owners": {
+        "host": "pp",
+        "ic": "od"
+      },
+      "pull": "present",
+      "high_mv": 1800,
+      "limit_mv": 1900
+    },
+    {
+      "mode": "off",
+      "net": "SDA",
+      "owners": {
+        "host": "z",
+        "ic": "unknown"
+      },
+      "pull": "unknown",
+      "high_mv": 1800,
+      "limit_mv": null
+    }
+  ]
+}

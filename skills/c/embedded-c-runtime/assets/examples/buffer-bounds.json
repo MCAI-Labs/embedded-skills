@@ -1,0 +1,23 @@
+{
+  "bits": 32,
+  "capacity": 32,
+  "alignment": 4,
+  "base_mod": 0,
+  "requests": [
+    {
+      "offset": 8,
+      "count": 6,
+      "width": 4
+    },
+    {
+      "offset": 0,
+      "count": 1073741824,
+      "width": 4
+    },
+    {
+      "offset": 1,
+      "count": 2,
+      "width": 4
+    }
+  ]
+}
