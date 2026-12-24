@@ -10,6 +10,8 @@ import unittest
 from tools.skills import catalog
 
 ROOT = Path(__file__).resolve().parents[1]
+# Isolated mode ignores PYTHONUTF8. The installer writes Chinese to a pipe on Windows.
+PYTHON = [sys.executable, "-I", "-X", "utf8", "-B"]
 # Never derive executable commands from manifests, Markdown, examples or directory listings.
 EXAMPLES = {
     "embedded-schematic-reader": (
@@ -68,7 +70,7 @@ class InstalledExampleTest(unittest.TestCase):
         for profile in ("jieli-br33", "rust"):
             project = cls.work / profile
             project.mkdir()
-            cli = [sys.executable, "-I", "-B", str(ROOT / "tools/skills.py")]
+            cli = [*PYTHON, str(ROOT / "tools/skills.py")]
             options = [profile, "--project", str(project)]
             subprocess.run(cli + ["install", *options, "--apply"], cwd=cls.work,
                            check=True, timeout=20, stdout=subprocess.PIPE)
@@ -92,7 +94,7 @@ class InstalledExampleTest(unittest.TestCase):
             asset = str(path)
         path = folder / asset
         before = path.read_bytes()
-        command = [sys.executable, "-I", "-B", script, asset]
+        command = [*PYTHON, script, asset]
         result = subprocess.run(command + (extra if options is None else options),
                                 cwd=folder, capture_output=True, timeout=10)
         self.assertEqual(result.returncode, 2 if error else 0, result)

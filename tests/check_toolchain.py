@@ -19,12 +19,12 @@ def require(condition, message):
 
 def check(work, cc, nm):
     cli = Path(__file__).resolve().parents[1] / "tools/skills.py"
+    python = [sys.executable, "-I", "-X", "utf8", "-B"]
     for profile in ("jieli-br33", "rust"):
         (work / profile).mkdir()
-        run(work, sys.executable, "-I", "-B", cli, "install", profile, "--project", profile, "--apply")
+        run(work, *python, cli, "install", profile, "--project", profile, "--apply")
     skills = work / "jieli-br33/.agents/skills"
     rust = work / "rust/.agents/skills"
-    python = [sys.executable, "-I", "-B"]
 
     (work / "fixture.h").write_bytes(b"#define TCFG_HRSENSOR_CONFIG_ENABLE 0\n"
                                     b"#define TCFG_SPORT_HEALTH_HEART_RATE (1)\n")
