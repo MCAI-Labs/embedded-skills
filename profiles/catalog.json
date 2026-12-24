@@ -1,0 +1,6 @@
+{
+  "common": ["common"],
+  "c": ["common", "c"],
+  "rust": ["common", "rust"],
+  "jieli-br33": ["common", "c", "platforms/jieli"]
+}
