@@ -127,6 +127,17 @@ class ResourceTest(unittest.TestCase):
                 else:
                     path.write_bytes(previous)
 
+    def test_crlf_metadata_keeps_original_bytes_and_digest(self):
+        entry = self.src / "SKILL.md"
+        raw = entry.read_text(encoding="utf-8").replace("\n", "\r\n").encode("utf-8")
+        entry.write_bytes(raw)
+        self.cli("check")
+        self.install()
+        self.verify()
+        self.assertEqual((self.dest / "SKILL.md").read_bytes(), raw)
+        self.assertEqual(json.loads(self.lock.read_bytes())["sha256"][NAME],
+                         hashlib.sha256(raw).hexdigest())
+
     def test_transitive_discovery(self):
         entry = self.src / "SKILL.md"
         entry.write_text("---\nname: embedded-verification\ndescription: Check memory\n---\n\n"

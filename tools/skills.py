@@ -121,7 +121,8 @@ def check_resources(files, *, require_discovery=False):
 
 
 def check_entry(path):
-    match = HEADER.fullmatch(path.read_bytes().decode("utf-8").strip())
+    # Universal newlines for parsing only. Distribution and hashing stay binary.
+    match = HEADER.fullmatch(path.read_text(encoding="utf-8").strip())
     require(match, f"元数据或正文格式不正确 {path}")
     name, description, body = match.groups()
     require(name == path.parent.name, f"名称与目录不匹配 {path}")
