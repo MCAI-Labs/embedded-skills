@@ -1,0 +1,10 @@
+{
+  "region": "example-sram",
+  "capacity": 8192,
+  "segments": [
+    {"name": "data", "offset": 0, "size": 1024},
+    {"name": "bss", "offset": 1024, "size": 2048},
+    {"name": "reserved", "offset": 4096, "size": 1024},
+    {"name": "stack", "offset": 7168, "size": 1024}
+  ]
+}

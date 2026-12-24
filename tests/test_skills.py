@@ -67,6 +67,21 @@ class SkillsTest(unittest.TestCase):
                 lock = json.loads((project / LOCK).read_bytes())
                 self.assertEqual(lock["profile"], name)
                 self.assertEqual(lock["sha256"], actual)
+                self.assertEqual(lock["format"], 2)
+                dest = project / ".agents/skills"
+                expected = {}
+                for skill in (ROOT / "skills").rglob("SKILL.md"):
+                    if skill.parent.name not in advertised:
+                        continue
+                    for path in skill.parent.rglob("*"):
+                        if path.is_file() and path != skill:
+                            key = path.relative_to(skill.parent.parent).as_posix()
+                            expected[key] = hashlib.sha256(path.read_bytes()).hexdigest()
+                installed = {p.relative_to(dest).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+                             for p in dest.rglob("*") if p.is_file() and p.name != "SKILL.md"}
+                self.assertEqual(installed, expected)
+                self.assertEqual(lock["resources"], expected)
+                self.run_cli("verify", name, "--project", project)
 
     def test_content_digest_repeat_and_missing_skill_repair(self):
         existing = self.dest / "other/SKILL.md"

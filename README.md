@@ -37,14 +37,44 @@ python3 tools/skills.py list jieli-br33
 python3 tools/skills.py install jieli-br33 --project ../watch-demo
 ```
 
-**默认只预览。** 空目录应显示 14 个技能和 1 个锁文件。确认清单后加上 `--apply` 写入，再预览一次，预期新增 0 个文件。
+**默认只预览。** 当前 `jieli-br33` 组合在空目录会新增 18 个文件，包含 14 个技能入口、3 个配套文件和 1 个锁文件。确认清单后加上 `--apply` 写入。用 `verify` 只读核验，再预览一次应显示新增 0 个文件。
 
 ```sh
 python3 tools/skills.py install jieli-br33 --project ../watch-demo --apply
+python3 tools/skills.py verify jieli-br33 --project ../watch-demo
 python3 tools/skills.py install jieli-br33 --project ../watch-demo
 ```
 
-工具会核对写入的 `.agents/skills/<技能名>/SKILL.md`，在目标项目根目录生成 `embedded-skills.lock.json`，记录组合和各文件的 SHA-256。它不会改写项目的 `AGENTS.md`、全局安装技能或连接硬件。
+导入工具会把所选技能的入口和全部配套文件复制到项目 `.agents/skills/<技能名>/`，保留子目录和文件字节。它不会改写项目的 `AGENTS.md`、全局安装技能或连接硬件。
+
+## 完整导入，按需读取
+
+以 `embedded-verification` 为例。一般验收只读 `SKILL.md`。需要核算内存时，按入口里的相对链接选择资料。安装完成后可以离开源仓库使用这些文件。
+
+| 路径 | 何时使用 |
+| --- | --- |
+| `references/region-budget.md` | 需要判断内存重叠、别名或连续空间时，先读核算口径。 |
+| `assets/examples/region-budget.json` | 需要准备输入时，复制合成样例到工作目录再修改。 |
+| `scripts/region_budget.py` | 有完整的区域和占用区间表时，审阅脚本后显式调用。 |
+
+在本仓库根目录运行以下命令可逐项查看。文件名相对技能根目录，使用正斜杠。省略路径时 `show` 显示入口。
+
+```sh
+python3 tools/skills.py resources embedded-verification
+python3 tools/skills.py show embedded-verification
+python3 tools/skills.py show embedded-verification references/region-budget.md
+python3 tools/skills.py show embedded-verification scripts/region_budget.py
+```
+
+`list` 和 `resources` 只索引路径，`show` 只读取指定的 UTF-8 文本。二进制模板也会随技能分发，请用匹配的工具打开。检查、安装和核验会读取相关文件，但都不执行配套脚本。
+
+如需试跑已安装的只读计算示例，在本仓库根目录执行以下命令。
+
+```sh
+python3 -B ../watch-demo/.agents/skills/embedded-verification/scripts/region_budget.py ../watch-demo/.agents/skills/embedded-verification/assets/examples/region-budget.json
+```
+
+合成样例中，未占用空间合计 3072 B，最大连续空隙只有 2048 B，因此放不下单个 2176 B 的连续缓冲区。脚本只计算输入表中的区间，不能据此判断任何实际芯片的 SRAM 容量或可用性。
 
 ## 在 Codex 中使用
 
@@ -64,10 +94,15 @@ python3 tools/skills.py install jieli-br33 --project ../watch-demo
 
 ## 升级与冲突处理
 
+根目录的 `embedded-skills.lock.json` 记录组合名与逐文件 SHA-256。纯单文件组合沿用格式 1。有配套文件时使用格式 2，保留 `sha256` 中各入口的摘要，并在 `resources` 中按 `技能名/相对路径` 记录其余文件。锁文件不含上游版本号，核验时请使用安装时对应的提交。
+
+`verify` 将目标项目与当前源文件和预期锁文件对照。缺失、额外或修改过的文件会使核验失败，工具不写入项目。核验范围仅包含所选技能和锁文件，同级其他技能不受影响。
+
 | 遇到的情况 | 建议做法 |
 | --- | --- |
-| 已有同名技能或不同的锁文件 | 预检发现内容不同、附加资源或链接时会停止。保留原件，先对比差异。 |
-| 切换组合或升级版本 | 在新的空目录导入，再按项目流程合并。锁文件记录内容摘要，复现特定版本时另记本仓库的提交号。 |
+| 已有同名技能或不同的锁文件 | 预检发现内容不同、未登记文件或符号链接时会停止。保留原件，先对比差异。 |
+| 缺少部分配套文件 | 用原版本重新预览，确认只有预期缺失文件后加 `--apply` 补齐，再运行 `verify`。 |
+| 从旧锁文件升级或切换组合 | 在新的空目录导入，对比技能与锁文件后按项目流程合并。工具不会自动覆盖旧锁或删除原有技能。 |
 | 写入中途被打断 | 工具逐个创建文件。重新预览，检查残留的空目录或不完整文件，处理冲突后再导入。 |
 | Windows 上摘要不同 | 检查工作区是否改用了 CRLF。跨平台协作时为技能和锁文件保留 LF。 |
 | 只需一个技能 | 复制下表中对应的完整技能目录到项目 `.agents/skills/`。手动复制不生成锁文件。 |
@@ -105,8 +140,8 @@ python3 -B tools/skills.py check
 python3 -B -m unittest discover -s tests -v
 ```
 
-[GitHub Actions 工作流](.github/workflows/ci.yml) 在推送到 `main`、提交或更新拉取请求时运行，也可[手动触发](https://github.com/MCAI-Labs/embedded-skills/actions/workflows/ci.yml)。Linux、macOS 和 Windows 使用临时工程检查技能组合、安装预览、重复导入、摘要和冲突保护，同时核对 README 索引、相对文件链接和许可证原文。CI 不运行厂商构建或实机测试。
+[GitHub Actions 工作流](.github/workflows/ci.yml) 在推送到 `main`、提交或更新拉取请求时运行，也可[手动触发](https://github.com/MCAI-Labs/embedded-skills/actions/workflows/ci.yml)。Linux、macOS 和 Windows 校验技能组合、资源链接、Python 脚本语法、按需读取、分发内容、冲突保护、README 与许可证。CI 还会从 Git 归档安装技能，在独立目录显式试跑上述预算示例。CI 不运行厂商构建或实机测试。
 
 ## 许可证
 
-本仓库的技能、文档和工具采用 [Apache License 2.0](LICENSE)。导入工具只复制技能和锁文件。如需再分发技能，请随附许可证副本，并遵守[原文第 4 条](LICENSE#L90)的要求。第三方 SDK 和产品资料遵循各自的许可。
+本仓库的技能、文档和工具采用 [Apache License 2.0](LICENSE)。导入工具复制技能、配套资源和锁文件。如需再分发技能，请随附许可证副本，并遵守[原文第 4 条](LICENSE#L90)的要求。第三方 SDK 和产品资料遵循各自的许可。
