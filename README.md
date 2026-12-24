@@ -1,41 +1,76 @@
 # Embedded Skills
 
-给嵌入式开发者和编程智能体使用的中文技能库。围绕一个工程问题选择一项或几项技能，按证据逐步核对硬件、模块、构建和验收结果。
+[![CI](https://github.com/MCAI-Labs/embedded-skills/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MCAI-Labs/embedded-skills/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
-例如，**关掉心率功能并保留血氧，固件到底省了多少空间？** 用模块管理查清共享采集依赖，用杰理 SDK 分析追到生效宏和注册段，最后对比两版 MAP 和镜像。只有源码时，把能确认的分支和仍需构建验证的结论分开。
+面向嵌入式开发的中文 Agent Skills，覆盖原理图、外设驱动、模块裁剪、SDK 迁移与固件验收。可直接阅读下方的[技能索引](#技能索引)，也可以按项目把技能导入 Codex。
 
-## 按项目选用
+**什么时候用？** 比如你要关闭手表的心率功能，同时保留血氧。先检查两者共用的光学采集驱动，再追踪编译开关、静态库和注册段，最后对比两版 MAP 与固件包。如果只有源码，就列出仍需构建确认的部分。
+
+## 快速开始
+
+导入工具需要 Python 3.9 或更高版本，只用标准库。试用时无需厂商 SDK、编译器或开发板。
+
+```sh
+git clone https://github.com/MCAI-Labs/embedded-skills.git
+cd embedded-skills
+python3 tools/skills.py check
+python3 tools/skills.py list
+```
+
+Windows 可将 `python3` 换成 `py -3 -X utf8`。检查通过后，按目标项目选择一个组合。
 
 | 组合 | 技能数 | 适用项目 |
 | --- | ---: | --- |
 | `common` | 10 | 原理图、需求、硬件核对、模块设计和验收 |
 | `c` | 12 | 通用能力与 C 运行时、构建分析 |
 | `rust` | 11 | 通用能力与 Rust no_std、Cargo、FFI |
-| `jieli-br33` | 14 | C 组合加杰理 JL681N / BR33 Watch 工程分析和离线构建审查 |
+| `jieli-br33` | 14 | C 组合加杰理 JL681N / BR33 Watch 工程分析和离线构建审查，适用于 JL6813 项目 |
 
-使用 Python 3.9 或更高版本，只依赖标准库。在仓库根目录执行以下命令即可检查和预览。
+### 在空目录试用
+
+下面以 `jieli-br33` 为例，在仓库旁边新建一个空目录。已有工程可以跳过 `mkdir`，把后续命令中的路径换成目标项目根目录。
 
 ```sh
-python3 tools/skills.py check
-python3 tools/skills.py list
+mkdir ../watch-demo
 python3 tools/skills.py list jieli-br33
+python3 tools/skills.py install jieli-br33 --project ../watch-demo
 ```
 
-假设同级已有目标工程 `my-watch`。第一条命令只预览，核对路径和文件清单后再执行第二条。Windows 可将 `python3` 换成 `py -3`。
+**默认只预览。** 空目录应显示 14 个技能和 1 个锁文件。确认清单后加上 `--apply` 写入，再预览一次，预期新增 0 个文件。
 
 ```sh
-python3 tools/skills.py install jieli-br33 --project ../my-watch
-python3 tools/skills.py install jieli-br33 --project ../my-watch --apply
+python3 tools/skills.py install jieli-br33 --project ../watch-demo --apply
+python3 tools/skills.py install jieli-br33 --project ../watch-demo
 ```
 
-- 导入到目标工程 `.agents/skills/<技能名>/SKILL.md`，并在项目根目录生成 `embedded-skills.lock.json`，记录组合和逐文件 SHA-256。工具不访问设备，也不运行厂商工具。
-- 同一版本重复执行会核对内容，跳过相同文件。已有不同内容、额外资源、路径链接或不匹配的锁文件会阻止导入。预检后通过独占创建逐个写入，系统中断时可能留下部分文件。
-- 切换组合或升级时，先向空的临时项目导入新版本，比较差异后再按项目流程合并。保留原有本地修改。Windows 跨平台协作时保持技能文件和锁文件使用 LF 换行。
-- 仅需一项时，可以单独复制下表对应的技能目录到项目 `.agents/skills/`。手动复制不生成锁文件。已维护同名技能的项目应先做差异评审，尤其是带文件白名单的工程。
+工具会核对写入的 `.agents/skills/<技能名>/SKILL.md`，在目标项目根目录生成 `embedded-skills.lock.json`，记录组合和各文件的 SHA-256。它不会改写项目的 `AGENTS.md`、全局安装技能或连接硬件。
 
-导入后在目标工程中打开 Codex，按任务描述使用，或在输入框显式指定技能。详见 [Codex 技能说明](https://developers.openai.com/codex/skills/)。
+## 在 Codex 中使用
 
-> $jieli-build 只读追踪当前 Watch 工程从默认目标到后处理的调用链。找出只生成 ELF 的可行入口，先不执行构建，不复位、不烧录。
+在有实际源码并已导入相应组合的项目中打开 Codex。可以描述任务，也可以用 `$技能名` 指定技能。空目录仅用于验证安装。详见 [Codex 技能说明](https://developers.openai.com/codex/skills/)。
+
+**通用 · 模块裁剪**
+
+> `$embedded-module-manager` 关闭心率并保留血氧时，哪些模块还必须编译？列出共享依赖、应消失的符号和需要对照的产物。先只读分析。
+
+**杰理 · 构建审查**
+
+> `$jieli-build` 追踪 Watch 工程从默认目标到后处理的调用链。找出只生成 ELF 的候选入口，标明哪些步骤可能访问设备。不要执行构建、复位或烧录。
+
+**Rust · 依赖分析**
+
+> `$embedded-rust-runtime` 从发布固件的 Cargo Feature 入手，查哪个依赖引入了分配器。区分主机工具与设备目标，给出可复核的依赖路径。
+
+## 升级与冲突处理
+
+| 遇到的情况 | 建议做法 |
+| --- | --- |
+| 已有同名技能或不同的锁文件 | 预检发现内容不同、附加资源或链接时会停止。保留原件，先对比差异。 |
+| 切换组合或升级版本 | 在新的空目录导入，再按项目流程合并。锁文件记录内容摘要，复现特定版本时另记本仓库的提交号。 |
+| 写入中途被打断 | 工具逐个创建文件。重新预览，检查残留的空目录或不完整文件，处理冲突后再导入。 |
+| Windows 上摘要不同 | 检查工作区是否改用了 CRLF。跨平台协作时为技能和锁文件保留 LF。 |
+| 只需一个技能 | 复制下表中对应的完整技能目录到项目 `.agents/skills/`。手动复制不生成锁文件。 |
 
 ## 技能索引
 
@@ -59,14 +94,19 @@ python3 tools/skills.py install jieli-br33 --project ../my-watch --apply
 
 ## 项目边界
 
-本仓库维护通用方法和按平台划分的核对流程。具体板型、固件版本、构建入口、保密要求和硬件操作授权由目标项目管理。导入工具不会替换项目的 `AGENTS.md`，也不会安装到用户全局目录。
+仓库不包含厂商 SDK、原始图纸、设备备份或量产包。具体板型、固件版本和操作授权由目标项目管理。厂商的默认构建可能运行下载脚本，离线工作须先核实实际入口。编译或打包成功不能证明实机运行正常。
 
-技能不包含厂商 SDK、原始图纸、设备备份或量产包。示例中的版本与路径只用于定位。默认构建可能运行下载脚本，离线工作须先核实实际入口。编译或打包成功不能证明实物运行正常。
+## 贡献与自动验证
 
-## 维护与验证
-
-组合定义见 [profiles/catalog.json](profiles/catalog.json)，贡献规则见 [AGENTS.md](AGENTS.md)。以下测试通过临时工程检查组合、预览、文件摘要、重复执行与冲突保护，不调用编译器或连接硬件。
+新增技能时参考 [AGENTS.md](AGENTS.md)，更新[组合定义](profiles/catalog.json)和本页索引。在仓库根目录运行与 CI 相同的检查。
 
 ```sh
+python3 -B tools/skills.py check
 python3 -B -m unittest discover -s tests -v
 ```
+
+[GitHub Actions 工作流](.github/workflows/ci.yml) 在推送到 `main`、提交或更新拉取请求时运行，也可[手动触发](https://github.com/MCAI-Labs/embedded-skills/actions/workflows/ci.yml)。Linux、macOS 和 Windows 使用临时工程检查技能组合、安装预览、重复导入、摘要和冲突保护，同时核对 README 索引、相对文件链接和许可证原文。CI 不运行厂商构建或实机测试。
+
+## 许可证
+
+本仓库的技能、文档和工具采用 [Apache License 2.0](LICENSE)。导入工具只复制技能和锁文件。如需再分发技能，请随附许可证副本，并遵守[原文第 4 条](LICENSE#L90)的要求。第三方 SDK 和产品资料遵循各自的许可。

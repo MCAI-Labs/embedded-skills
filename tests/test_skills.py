@@ -53,6 +53,21 @@ class SkillsTest(unittest.TestCase):
         self.assertFalse(absent.exists())
         self.assertEqual(list(self.project.iterdir()), [])
 
+    def test_all_profiles_match_advertised_files(self):
+        for name in ("common", "c", "rust", "jieli-br33"):
+            with self.subTest(profile=name):
+                project = self.project / name
+                project.mkdir()
+                advertised = set(self.run_cli("list", name).stdout.splitlines())
+                self.run_cli("install", name, "--project", project, "--apply")
+                files = (project / ".agents/skills").glob("*/SKILL.md")
+                actual = {p.parent.name: hashlib.sha256(p.read_bytes()).hexdigest()
+                          for p in files}
+                self.assertEqual(set(actual), advertised)
+                lock = json.loads((project / LOCK).read_bytes())
+                self.assertEqual(lock["profile"], name)
+                self.assertEqual(lock["sha256"], actual)
+
     def test_content_digest_repeat_and_missing_skill_repair(self):
         existing = self.dest / "other/SKILL.md"
         existing.parent.mkdir(parents=True)
